@@ -1,0 +1,9 @@
+{
+  "title": "Mr",
+  "password": "TestPassword123!",
+  "day": "1",
+  "month": "1",
+  "year": "1990",
+  "newsletter": true,
+  "offers": true
+}

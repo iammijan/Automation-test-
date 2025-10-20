@@ -1,30 +1,51 @@
-// playwright.config.ts
-import { defineConfig, devices } from '@playwright/test';
-import * as dotenv from 'dotenv';
-import * as path from 'path';
+import {defineConfig, devices} from "@playwright/test";
+import * as dotenv from "dotenv";
 
-// Load env file dynamically (.env.test / .env.staging / .env.prod)
-const envName = process.env.ENV ?? 'test';
-const envFile =
-  envName === 'prod' ? '.env.prod' :
-  envName === 'staging' ? '.env.staging' :
-  '.env.test';
+dotenv.config({path: ".env.test"});
 
-dotenv.config({ path: path.resolve(process.cwd(), envFile) });
-dotenv.config(); // fallback .env
-
-// 
+console.log(process.env.BASE_URL);
+console.log(process.env.USER_EMAIL);
+console.log(process.env.USER_PASSWORD);
 export default defineConfig({
-  testDir: './tests',
-  fullyParallel: true,
-  retries: 1,
-  reporter: [['html', { outputFolder: 'playwright-report', open: 'never' }]],
-  use: {
-    baseURL: process.env.BASE_URL,    //
-    headless: true,
-    screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
-    trace: 'retain-on-failure'       // 
-  },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }]
-});
+    testDir: 'src/tests/',
+    fullyParallel: true,
+    workers: 1,
+    reporter: [
+        ['html'],
+        ['json', { outputFile: 'test-results/results.json' }],
+        ['list']
+    ],
+    expect: {
+        timeout: 7000
+    },
+    projects: [
+        // {
+        //     name: 'e2e',
+        //     use: {
+        //         headless: false,
+        //         baseURL: process.env.BASE_URL,
+        //         screenshot: "on",
+        //         video: "on",
+        //     },
+        // },
+        {
+            name: 'Chromium',
+            use: { ...devices['Desktop Chrome'],
+                headless: false,
+                baseURL: process.env.BASE_URL,
+                screenshot: "on",
+                video: "on",
+             },
+        },
+        {
+            name: 'Firefox',
+            use: { ...devices['Desktop Firefox'],
+                headless: false,
+                baseURL: process.env.BASE_URL,
+                screenshot: "on",
+                video: "on",
+             },
+        },
+    ]
+
+})
